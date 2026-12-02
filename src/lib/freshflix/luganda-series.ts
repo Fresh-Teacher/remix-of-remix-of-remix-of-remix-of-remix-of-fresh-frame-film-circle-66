@@ -1,4 +1,5 @@
 import rawSeries from "@/data/freshflix/luganda-series.json";
+import { toRemoteAssetUrl } from "@/lib/remote-assets";
 import { normalizeMovieTitle } from "./luganda-movies";
 import type { MediaCardData } from "./movie-catalog";
 import type { LugandaSeries } from "./series-episodes";
@@ -7,7 +8,7 @@ export type { LugandaSeries, SeriesSeason } from "./series-episodes";
 export { episodeNumber, episodeUrl, totalEpisodes } from "./series-episodes";
 
 
-const series = rawSeries as LugandaSeries[];
+const series = (rawSeries as LugandaSeries[]).map(entry => ({ ...entry, thumbnail: entry.thumbnail ? toRemoteAssetUrl(entry.thumbnail) : null }));
 
 // Negative IDs in the "tv" kind are local series; hash the slug so reordering keeps links stable.
 const byId = new Map<number, LugandaSeries>();

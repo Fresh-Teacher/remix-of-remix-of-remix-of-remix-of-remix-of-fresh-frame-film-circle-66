@@ -1,5 +1,11 @@
 # Restore repository app
 
+## External media cleanup
+- [x] Verify all local media exists in the external Assets repository
+- [x] Redirect all app media references while preserving bundled movie and series JSON (all six catalog hashes unchanged)
+- [x] Verify actual remote logos, thumbnails, library images, fonts and the curious-cat GIF (phone/desktop; no local-media requests after deletion)
+- [x] Remove verified local media and offline scraping caches, run regression tests and commit (12,242 identical remote files; 460 tests passed, 4 skipped; 13 export tests passed)
+
 ## FreshFlix remaining performance fixes
 - [x] Bound the series grid to 30 cards per page and keep full-catalog filtering usable
 - [x] Stop cold movie and TV visits fetching homepage shelves; reuse cached recommendations only

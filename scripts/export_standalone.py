@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED = {'.git', '.lovable', '.workspace', '.site-import', 'node_modules',
             '.tanstack', '.nitro', '.output', '.vinxi', '.wrangler', 'dist',
-            'dist-ssr', '__pycache__', '.pytest_cache'}
+            'dist-ssr', '__pycache__', '.pytest_cache', '.import-cache'}
 TEXT_EXTENSIONS = {'.tsx', '.ts', '.js', '.jsx', '.css', '.json', '.html',
                    '.webmanifest', '.md', '.svg', '.txt', '.xml'}
 ASSET_PATH = re.compile(r'(?:https?://[^/\s"\'<>]+)?(/__l5e/assets-v1/[a-zA-Z0-9-]+/[^\s"\'<>?)\\;]+)')
@@ -44,13 +44,15 @@ def export_project(source: Path, destination: Path, origin: str) -> dict:
     records = {json.loads(p.read_text())['url']: json.loads(p.read_text()) for p in pointers}
     if not records:
         raise ValueError('No media pointers found.')
-    mapping = {url: '/local-media/' + data['asset_id'] + '/' + data['original_filename']
+    mapping = {url: url if url.startswith('https://') else '/local-media/' + data['asset_id'] + '/' + data['original_filename']
                for url, data in records.items()}
     shutil.copytree(source, destination,
                     ignore=lambda directory, names: [name for name in names if excluded(name)])
 
     def download(item: tuple[str, dict]) -> dict:
         url, record = item
+        if url.startswith('https://'):
+            return {'path': url, 'bytes': 0, 'type': record['content_type']}
         target = destination / 'public' / mapping[url].lstrip('/')
         target.parent.mkdir(parents=True, exist_ok=True)
         if url.startswith('/local-media/'):
@@ -87,7 +89,7 @@ def export_project(source: Path, destination: Path, origin: str) -> dict:
         updated = rewrite_media(text, mapping)
         if text != updated:
             path.write_text(updated)
-            rewritten_files += 1
+            rewritten += 1
     # Pointer imports retain their existing shape; exported pointers become local descriptors.
     for pointer in pointers:
         target = destination / pointer.relative_to(source)

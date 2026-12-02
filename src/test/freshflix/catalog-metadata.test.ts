@@ -20,6 +20,7 @@ vi.mock("@/data/freshflix/baked-images.json", () => ({ default: {
 import { findLugandaStreams, listNonTranslatedMovies, localMovieId } from "@/lib/freshflix/luganda-movies";
 import { getDetail, getLocalDetail, getCategoryPage } from "@/lib/freshflix/movie-catalog";
 import { metadataImage } from "@/lib/freshflix/catalog-metadata";
+import { REMOTE_ASSET_BASE } from "@/lib/remote-assets";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -74,9 +75,9 @@ describe("Pre-baked catalog metadata", () => {
     expect(metadataImage("javascript:alert(1)", "w500")).toBeNull();
   });
   it("uses pre-baked backdrops and thumbnails instead of external image servers", () => {
-    expect(metadataImage("/baked-backdrop.jpg", "w1280")).toBe("/local-media/movies/backdrop-fixture.webp");
-    expect(metadataImage("https://www.mobifliks.com/admin/thumbs/baked.jpg", "w500")).toBe("/local-media/movies/thumbnail-fixture.webp");
-    expect(metadataImage("/local-media/movies/backdrop-fixture.webp", "w1280")).toBe("/local-media/movies/backdrop-fixture.webp");
+    expect(metadataImage("/baked-backdrop.jpg", "w1280")).toBe(`${REMOTE_ASSET_BASE}/local-media/movies/backdrop-fixture.webp`);
+    expect(metadataImage("https://www.mobifliks.com/admin/thumbs/baked.jpg", "w500")).toBe(`${REMOTE_ASSET_BASE}/local-media/movies/thumbnail-fixture.webp`);
+    expect(metadataImage("/local-media/movies/backdrop-fixture.webp", "w1280")).toBe(`${REMOTE_ASSET_BASE}/local-media/movies/backdrop-fixture.webp`);
     expect(metadataImage("/local-media/../private.webp", "w500")).toBeNull();
   });
 });

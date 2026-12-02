@@ -41,11 +41,11 @@ describe('Install card mascot picture', () => {
     expect(figure.getAttribute('src')).toBe(pointer.url);
   });
 
-  it('ships the mascot as a lightweight local WebP pointer', () => {
+  it('ships the mascot as a lightweight external WebP pointer', () => {
     expect(pointer.content_type).toBe('image/webp');
     expect(pointer.size).toBeGreaterThan(0);
     expect(pointer.size).toBeLessThan(40_000);
-    expect(pointer.url).toMatch(/^\/local-media\//);
+    expect(pointer.url).toMatch(/^https:\/\/raw\.githubusercontent\.com\/Fresh-Teacher\/Assets\/main\/public\/local-media\//);
   });
 });
 
